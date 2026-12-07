@@ -45,7 +45,7 @@ export function Header() {
     >
       <div className="container-page flex h-20 items-center justify-between gap-8">
         <div className="flex items-center gap-12">
-          <Link to="/" aria-label="Openmat, accueil" className="w-[140px]">
+          <Link to="/" aria-label="Où Rouler, accueil" className="w-[140px]">
             <Logo compact={compact} />
           </Link>
           <nav aria-label="Navigation principale" className="hidden items-center gap-8 md:flex">

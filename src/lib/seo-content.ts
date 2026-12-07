@@ -6,17 +6,18 @@
  *
  * Imports relatifs avec extension `.ts` : ce fichier est aussi chargé par Node.
  */
+import { citiesOf } from '../data/geo/cities.ts'
 import { DEPARTMENTS, REGIONS } from '../data/geo/france.ts'
 import { ATTIRE_LABEL, formatPrice, formatSchedule } from './labels.ts'
 import type { Department, OpenMat, Region } from './types.ts'
 
-export const SITE_NAME = 'Openmat'
-export const HOME_TITLE = 'Openmat — Les open mats de JJB et grappling en France'
+export const SITE_NAME = 'Où Rouler'
+export const HOME_TITLE = 'Où Rouler — Open mats de JJB et grappling partout en France'
 export const DEFAULT_DESCRIPTION =
-  'Trouve un open mat de jiu-jitsu brésilien ou de grappling près de chez toi : horaires, mat fee, Gi ou No-Gi, dans les 18 régions et 101 départements de France.'
+  'Où rouler ce week-end ? Les open mats de jiu-jitsu brésilien (JJB), grappling et No-Gi en France : Paris, Lyon, Marseille, Toulouse, Bordeaux, Lille… Horaires, mat fee, Gi ou No-Gi.'
 
 export interface PageSeo {
-  /** Titre court ; « — Openmat » est ajouté. Absent : titre de l'accueil. */
+  /** Titre court ; « — Où Rouler » est ajouté. Absent : titre de l'accueil. */
   title?: string
   description?: string
   path?: string
@@ -56,7 +57,7 @@ export const homeSeo = (site: string): PageSeo => ({
       '@type': 'WebSite',
       '@id': `${site}/#website`,
       name: SITE_NAME,
-      alternateName: ['Open Mat', 'Openmat France'],
+      alternateName: ['Ou Rouler', 'OùRouler', 'Où rouler en JJB'],
       url: `${site}/`,
       inLanguage: 'fr-FR',
       description: DEFAULT_DESCRIPTION,
@@ -75,16 +76,16 @@ export const homeSeo = (site: string): PageSeo => ({
 })
 
 export const explorerSeo = (): PageSeo => ({
-  title: 'Annuaire des open mats de JJB et grappling',
+  title: 'Tous les open mats de JJB et grappling en France',
   description:
-    'L’annuaire des open mats de jiu-jitsu brésilien, grappling et luta livre en France : horaires, mat fee, Gi ou No-Gi. Filtre par région, jour, tenue et niveau.',
+    'Où rouler près de chez toi ? L’annuaire des open mats de jiu-jitsu brésilien (JJB), grappling, luta livre et No-Gi en France : horaires, mat fee, Gi ou No-Gi. Filtre par ville, jour et niveau.',
   path: '/open-mats',
 })
 
 export const regionsSeo = (site: string): PageSeo => ({
-  title: 'Open mats par région et département',
+  title: 'Open mats par région, département et ville',
   description:
-    'Trouve un open mat de JJB ou de grappling dans ta région : les 18 régions et 101 départements de France, avec les créneaux de chaque club.',
+    'Où rouler dans ta région ? Les open mats de JJB, grappling et No-Gi dans les 18 régions et 101 départements de France, de Paris à Marseille, avec les créneaux de chaque club.',
   path: '/regions',
   jsonLd: breadcrumb(site, [
     ['Accueil', '/'],
@@ -95,35 +96,122 @@ export const regionsSeo = (site: string): PageSeo => ({
 export const regionPath = (region: Region, department?: Department) =>
   `/regions/${region.slug}${department ? `/${department.slug}` : ''}`
 
+/** « en Bretagne », « dans les Hauts-de-France », « à La Réunion »… */
+const REGION_PREP: Record<string, string> = {
+  '32': 'dans les', '44': 'dans le', '52': 'dans les', '04': 'à', '06': 'à',
+}
+export const inRegion = (r: Region) => `${REGION_PREP[r.code] ?? 'en'} ${r.name}`
+export const inPlace = (r: Region, d?: Department) => (d ? `dans le département ${d.name} (${d.code})` : inRegion(r))
+
+/** Villes mises en avant : celles du département, ou la grande ville de chaque département de la région. */
+export function placeCities(r: Region, d?: Department) {
+  if (d) return citiesOf(d.code)
+  return DEPARTMENTS.filter((x) => x.regionCode === r.code).map((x) => citiesOf(x.code)[0]).filter(Boolean)
+}
+
+const list = (xs: string[], max = 4) => {
+  const ys = xs.slice(0, max)
+  return ys.length > 1 ? `${ys.slice(0, -1).join(', ')} et ${ys.at(-1)}` : (ys[0] ?? '')
+}
+
+/** Questions fréquentes : affichées sur la page ET envoyées à Google (FAQPage). */
+export function placeFaq(r: Region, d?: Department) {
+  const where = inPlace(r, d)
+  const cities = placeCities(r, d)
+  const where2 = cities.length ? `${where}, notamment à ${list(cities)}` : where
+  return [
+    {
+      q: `Où rouler ${d ? `à ${cities[0] ?? d.name}` : inRegion(r)} ?`,
+      a: `Où Rouler recense les open mats de jiu-jitsu brésilien (JJB), grappling et No-Gi ${where2}. Chaque fiche donne l’adresse du club, les horaires, le mat fee et la tenue (Gi ou No-Gi). Les créneaux sont publiés par les clubs eux-mêmes.`,
+    },
+    {
+      q: 'Qu’est-ce qu’un open mat ?',
+      a: 'Un open mat est un créneau où un club ouvre son tatami aux pratiquants d’autres clubs pour rouler librement (sparring), en JJB, grappling, luta livre ou submission. Pas de cours : on vient, on salue, on roule.',
+    },
+    {
+      q: 'Combien coûte un open mat ?',
+      a: 'Beaucoup d’open mats sont gratuits ; d’autres demandent un mat fee de quelques euros. Le prix est indiqué sur chaque fiche.',
+    },
+    {
+      q: 'Gi ou No-Gi ?',
+      a: 'Chaque open mat précise la tenue : Gi (avec kimono), No-Gi (sans kimono) ou les deux sur le même créneau.',
+    },
+    {
+      q: `Mon club organise un open mat ${where}, comment l’ajouter ?`,
+      a: 'Crée gratuitement l’espace de ton club sur Où Rouler : tu publies tes créneaux en quelques minutes et tu vois qui vient rouler.',
+    },
+  ]
+}
+
 export function regionSeo(site: string, region: Region, department?: Department): PageSeo {
   const path = regionPath(region, department)
-  const place = department ? `${department.name} (${department.code})` : region.name
+  const cities = placeCities(region, department)
+  const city = cities[0]
+  const title = department
+    ? city && city !== department.name
+      ? `Open mat ${city} et ${department.name} (${department.code}) : JJB, grappling`
+      : `Open mat ${department.name} (${department.code}) : JJB, grappling, No-Gi`
+    : `Open mat ${region.name} : JJB, grappling et No-Gi`
+  const description = clip(
+    `Où rouler ${department ? `à ${list(cities, 3) || department.name}` : inRegion(region)} ? Les open mats de jiu-jitsu brésilien (JJB), grappling et No-Gi ${
+      department ? `dans le département ${department.name} (${department.code})` : `à ${list(cities, 4)}`
+    } : horaires, mat fee, Gi ou No-Gi, clubs ouverts à tous.`,
+  )
+  const faq = placeFaq(region, department)
   return {
-    title: `Open mats JJB et grappling — ${place}`,
-    description: department
-      ? `Les open mats de jiu-jitsu brésilien et de grappling dans le département ${department.name} (${department.code}) : clubs, horaires, mat fee, Gi ou No-Gi.`
-      : `Les open mats de jiu-jitsu brésilien et de grappling en ${region.name} : clubs, horaires, mat fee, Gi ou No-Gi, département par département.`,
+    title,
+    description,
     path,
-    jsonLd: breadcrumb(site, [
-      ['Accueil', '/'],
-      ['Régions', '/regions'],
-      [region.name, regionPath(region)],
-      ...(department ? [[department.name, path] as [string, string]] : []),
-    ]),
+    jsonLd: [
+      breadcrumb(site, [
+        ['Accueil', '/'],
+        ['Régions', '/regions'],
+        [region.name, regionPath(region)],
+        ...(department ? [[department.name, path] as [string, string]] : []),
+      ]),
+      {
+        ...ctx,
+        '@type': 'FAQPage',
+        mainEntity: faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+      },
+    ],
   }
 }
 
 export const aboutSeo = (): PageSeo => ({
   title: 'Le projet',
   description:
-    'Openmat recense les open mats de jiu-jitsu brésilien et de grappling en France, fait par et pour les grapplers. Les clubs publient leurs créneaux gratuitement.',
+    'Où Rouler recense les open mats de jiu-jitsu brésilien et de grappling en France, fait par et pour les grapplers. Les clubs publient leurs créneaux gratuitement.',
   path: '/a-propos',
 })
+
+const LEGAL_SEO = {
+  mentions: {
+    title: 'Mentions légales',
+    description: 'Mentions légales de Où Rouler : éditeur, hébergement, origine des informations et signalement de contenu.',
+    path: '/mentions-legales',
+  },
+  cgu: {
+    title: 'Conditions d’utilisation',
+    description:
+      'Conditions d’utilisation de Où Rouler : rôle de l’annuaire, inscription aux open mats, sécurité sur le tatami et règles de l’espace club.',
+    path: '/conditions-utilisation',
+  },
+  confidentialite: {
+    title: 'Confidentialité et cookies',
+    description:
+      'Données collectées par Où Rouler, finalités, durée de conservation, sécurité, cookies et exercice de tes droits (RGPD).',
+    path: '/confidentialite',
+  },
+} satisfies Record<string, PageSeo>
+
+export const legalSeo = (page: keyof typeof LEGAL_SEO): PageSeo => LEGAL_SEO[page]
+export const LEGAL_SEO_PAGES = Object.values(LEGAL_SEO)
 
 export const signupSeo = (): PageSeo => ({
   title: 'Inscrire mon club',
   description:
-    'Tu gères un club de JJB ou de grappling ? Crée ton espace gratuit sur Openmat : publie tes open mats et vois qui vient rouler.',
+    'Tu gères un club de JJB ou de grappling ? Crée ton espace gratuit sur Où Rouler : publie tes open mats et vois qui vient rouler.',
   path: '/club/inscription',
 })
 

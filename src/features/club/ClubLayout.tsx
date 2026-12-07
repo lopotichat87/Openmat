@@ -100,7 +100,7 @@ function Shell() {
         <span className="size-[6px] bg-chalk/35" />
       </span>
       <span className="truncate">
-        Openmat <span className="text-chalk/40">/ club</span>
+        Où Rouler <span className="text-chalk/40">/ club</span>
       </span>
     </span>
   )

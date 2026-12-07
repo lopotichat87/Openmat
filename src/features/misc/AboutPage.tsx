@@ -1,4 +1,5 @@
 import { PageHeader } from '@/components/layout/PageHeader'
+import { Reveal } from '@/components/ui/Reveal'
 import { ButtonLink } from '@/components/ui/Button'
 import { Kicker } from '@/components/ui/Tag'
 import { useSeo } from '@/lib/seo'
@@ -7,7 +8,7 @@ import { aboutSeo } from '@/lib/seo-content'
 const BLOCKS = [
   {
     k: 'Pourquoi',
-    t: 'Les open mats sont éparpillés entre stories Instagram, groupes WhatsApp et bouche-à-oreille. Openmat les rassemble au même endroit.',
+    t: 'Les open mats sont éparpillés entre stories Instagram, groupes WhatsApp et bouche-à-oreille. Où Rouler les rassemble au même endroit.',
   },
   {
     k: 'Pour qui',
@@ -25,17 +26,17 @@ export function AboutPage() {
     <>
       <PageHeader crumbs={[{ to: '/', label: 'Accueil' }, { label: 'Le projet' }]} title="Fait *par* des grapplers" />
       <div className="container-page grid grid-cols-1 gap-16 py-20 pb-[140px] md:grid-cols-3">
-        {BLOCKS.map((b) => (
-          <div key={b.k}>
+        {BLOCKS.map((b, i) => (
+          <Reveal key={b.k} onMount delay={0.35 + i * 0.12}>
             <div className="border-b hairline pb-4">
               <Kicker>{b.k}</Kicker>
             </div>
             <p className="mt-6 text-heading-sm">{b.t}</p>
-          </div>
+          </Reveal>
         ))}
-        <div className="md:col-span-3">
+        <Reveal onMount delay={0.75} className="md:col-span-3">
           <ButtonLink to="/open-mats">Explorer l’annuaire</ButtonLink>
-        </div>
+        </Reveal>
       </div>
     </>
   )

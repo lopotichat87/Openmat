@@ -23,7 +23,7 @@ export function ClubLoginPage() {
   const [shake, setShake] = useState(0)
 
   useEffect(() => {
-    document.title = 'Connexion club — Openmat'
+    document.title = 'Connexion club — Où Rouler'
   }, [])
 
   // déjà connecté avec un club : direct vers l'espace club

@@ -1,4 +1,5 @@
 import clsx from 'clsx'
+import { Link } from 'react-router'
 import { formatWait, isEmail, isPhone, LIMITS, rateLimiter, useBotGuard } from '@/lib/security'
 import { AnimatePresence, motion } from 'motion/react'
 import { useMemo, useState, type FormEvent } from 'react'
@@ -31,7 +32,7 @@ function icsHref(om: OpenMat, s: Session) {
   const body = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Openmat//FR',
+    'PRODID:-//Ou Rouler//FR',
     'BEGIN:VEVENT',
     `UID:${s.id}@openmat`,
     `DTSTART;TZID=Europe/Paris:${dt(s.start)}`,
@@ -341,7 +342,8 @@ export function RegistrationPanel({ om }: { om: OpenMat }) {
               <label className="flex cursor-pointer items-start gap-3 text-[14px] text-chalk/60">
                 <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-4 accent-[#c6f432]" />
                 <span className={clsx(bad('consent') && 'text-belt')}>
-                  J’accepte que {om.club} reçoive ces infos pour organiser la séance. Elles ne sont visibles que par le club.
+                  J’accepte que {om.club} reçoive ces infos pour organiser la séance. Elles ne sont visibles que par le club
+                  (<Link to="/confidentialite" target="_blank" className="underline underline-offset-2 hover:text-tatami">en savoir plus</Link>).
                 </span>
               </label>
 

@@ -35,7 +35,7 @@ export function Footer() {
 
         <div className="mt-16 flex flex-col justify-between gap-4 caption-mono text-chalk/50 md:flex-row">
           <div className="flex flex-col gap-2">
-            <span>© {new Date().getFullYear()} Openmat — fait par et pour les grapplers</span>
+            <span>© {new Date().getFullYear()} Où Rouler — fait par et pour les grapplers</span>
             <span>
               Designé et développé par{' '}
               <a href="https://adelloukal.fr" target="_blank" rel="noopener" className="text-chalk/80 underline-offset-4 hover:text-tatami hover:underline">
@@ -43,10 +43,17 @@ export function Footer() {
               </a>
             </span>
           </div>
-          <div className="flex gap-6">
-            <Link to="/open-mats" className="hover:text-chalk">Annuaire</Link>
-            <Link to="/regions" className="hover:text-chalk">Régions</Link>
-            <Link to="/a-propos" className="hover:text-chalk">Le projet</Link>
+          <div className="flex flex-col gap-3 md:items-end">
+            <div className="flex flex-wrap gap-x-6 gap-y-2">
+              <Link to="/open-mats" className="hover:text-chalk">Annuaire</Link>
+              <Link to="/regions" className="hover:text-chalk">Régions</Link>
+              <Link to="/a-propos" className="hover:text-chalk">Le projet</Link>
+            </div>
+            <nav aria-label="Informations légales" className="flex flex-wrap gap-x-6 gap-y-2 text-chalk/35">
+              <Link to="/mentions-legales" className="hover:text-chalk">Mentions légales</Link>
+              <Link to="/conditions-utilisation" className="hover:text-chalk">CGU</Link>
+              <Link to="/confidentialite" className="hover:text-chalk">Confidentialité et cookies</Link>
+            </nav>
           </div>
         </div>
       </div>

@@ -3,7 +3,7 @@
 @import '@fontsource/jetbrains-mono/400.css';
 
 /* ─────────────────────────────────────────────────────────────
-   Openmat — design tokens
+   Où Rouler — design tokens
    Structure inspirée du système "midnight observatory" :
    surfaces anthracite étagées, bordures filaires claires,
    un accent froid pour les mots-clés, un accent chaud pour l'action.
@@ -142,4 +142,75 @@
     position: absolute;
     inset: -12px -8px;
   }
+}
+
+/* Textes des pages légales */
+.legal-prose {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  font-size: 16.5px;
+  line-height: 1.65;
+  color: var(--color-fog);
+}
+.legal-prose strong {
+  color: var(--color-chalk);
+  font-weight: 500;
+}
+.legal-prose a {
+  color: var(--color-chalk);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--color-chalk) 35%, transparent);
+  text-underline-offset: 4px;
+  transition: color 150ms, text-decoration-color 150ms;
+}
+.legal-prose a:hover {
+  color: var(--color-tatami);
+  text-decoration-color: var(--color-tatami);
+}
+.legal-prose ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-left: 1.1rem;
+  list-style: none;
+}
+.legal-prose ul > li {
+  position: relative;
+}
+.legal-prose ul > li::before {
+  content: '';
+  position: absolute;
+  left: -1.1rem;
+  top: 0.7em;
+  width: 6px;
+  height: 1px;
+  background: var(--color-tatami);
+}
+.legal-prose dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-top: 1px solid color-mix(in oklab, var(--color-chalk) 12%, transparent);
+}
+.legal-prose dl > div {
+  display: grid;
+  gap: 0.25rem 1.5rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid color-mix(in oklab, var(--color-chalk) 12%, transparent);
+}
+@media (min-width: 640px) {
+  .legal-prose dl > div {
+    grid-template-columns: 200px 1fr;
+  }
+}
+.legal-prose dt {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--color-chalk) 50%, transparent);
+  padding-top: 0.2rem;
+}
+.legal-prose dd {
+  color: var(--color-chalk);
 }

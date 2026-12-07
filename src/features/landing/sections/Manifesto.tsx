@@ -1,5 +1,4 @@
-import { motion, useInView, useReducedMotion } from "motion/react";
-import { useRef } from "react";
+import { motion } from "motion/react";
 import { Link } from "react-router";
 import { FranceMap } from "@/components/effects/FranceMap";
 import { ButtonLink } from "@/components/ui/Button";
@@ -53,82 +52,11 @@ const CELLS: {
   },
 ];
 
-// courbe douce (sinusoïdale) : pas d'accélération brutale au milieu
-const OPEN_EASE = [0.45, 0, 0.25, 1] as const
-const OPEN_DELAY = 0.15
-const OPEN_DURATION = 1.8
-/** Moment où le cadre est entièrement ouvert. */
-const OPEN_END = OPEN_DELAY + OPEN_DURATION
-
-/**
- * Ouverture du cadre quand il arrive à l'écran : les quatre carrés d'angle
- * partent d'un même point au centre, puis le rectangle s'étire vers les
- * quatre côtés à la fois et dévoile la section.
- */
-function OpeningReveal({ children }: { children: React.ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const inView = useInView(ref, { once: true, amount: 0.3 })
-  const reduce = useReducedMotion()
-  if (reduce) return <>{children}</>
-  const transition = { delay: OPEN_DELAY, duration: OPEN_DURATION, ease: OPEN_EASE }
-  return (
-    <div ref={ref} className="relative">
-      {/* contenu masqué (lignes comprises) tant que le cadre n'est pas ouvert */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={inView ? { opacity: 1 } : undefined}
-        transition={{ delay: OPEN_END, duration: 0.7, ease: 'easeOut' }}
-      >
-        {children}
-      </motion.div>
-
-      {/* contour qui s'étire depuis le centre, avec ses quatre carrés */}
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute border border-chalk/25"
-        initial={{ top: '50%', right: '50%', bottom: '50%', left: '50%', opacity: 0 }}
-        animate={
-          inView
-            ? { top: '0%', right: '0%', bottom: '0%', left: '0%', opacity: [0, 0.8, 0.8, 0] }
-            : undefined
-        }
-        transition={{
-          ...transition,
-          opacity: { delay: 0, duration: OPEN_END + 1, times: [0, 0.05, (OPEN_END + 0.4) / (OPEN_END + 1), 1], ease: 'linear' },
-        }}
-      >
-        {(['-left-[3px] -top-[3px]', '-right-[3px] -top-[3px]', '-left-[3px] -bottom-[3px]', '-right-[3px] -bottom-[3px]'] as const).map(
-          (pos) => (
-            <span key={pos} className={`absolute size-[6px] bg-tatami ${pos}`} />
-          ),
-        )}
-      </motion.div>
-    </div>
-  )
-}
-
-function Cell({
-  cell,
-  index,
-}: {
-  cell: (typeof CELLS)[number];
-  index: number;
-}) {
+function Cell({ cell }: { cell: (typeof CELLS)[number] }) {
   const { data } = useAsync(() => openMatsRepository.list(cell.filters), []);
   return (
     <div className="bg-void">
-      {/* le contenu apparaît pendant l'ouverture du cadre (fond déjà opaque) */}
-      <motion.div
-        initial={{ opacity: 0, y: 6 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{
-          delay: OPEN_END + 0.1 + index * 0.06,
-          duration: 0.9,
-          ease: [0.16, 1, 0.3, 1],
-        }}
-      >
-        <Link
+      <Link
           to={`/open-mats?${cell.query}`}
           className="group flex aspect-square flex-col justify-between p-5 transition-colors duration-300 hover:bg-graphite"
         >
@@ -140,8 +68,7 @@ function Cell({
             {data ? String(data.length).padStart(2, "0") : "··"} open mats{" "}
             <span className="text-belt">→</span>
           </span>
-        </Link>
-      </motion.div>
+      </Link>
     </div>
   );
 }
@@ -173,11 +100,17 @@ export function Manifesto() {
       </motion.p>
 
       <div className="container-page">
-        <OpeningReveal>
+        {/* apparition simple, comme le texte au-dessus */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-10%" }}
+          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+        >
           <Frame className="grid grid-cols-1 lg:grid-cols-2">
             <div className="grid grid-cols-2 gap-px bg-chalk/15 md:grid-cols-3">
-              {CELLS.map((c, i) => (
-                <Cell key={c.title} cell={c} index={i} />
+              {CELLS.map((c) => (
+                <Cell key={c.title} cell={c} />
               ))}
             </div>
 
@@ -200,7 +133,7 @@ export function Manifesto() {
               </div>
             </div>
           </Frame>
-        </OpeningReveal>
+        </motion.div>
       </div>
     </section>
   );

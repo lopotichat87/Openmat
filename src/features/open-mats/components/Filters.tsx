@@ -1,5 +1,6 @@
 import clsx from 'clsx'
 import type { ReactNode } from 'react'
+import { Select } from '@/components/ui/Select'
 import { DEPARTMENTS, REGIONS, getDepartmentsOfRegion, getRegion } from '@/data/geo/france'
 import { DISCIPLINE_LABEL, WEEKDAYS } from '@/lib/labels'
 import type { OpenMatFilters } from '@/lib/types'
@@ -22,9 +23,6 @@ function Field({ label, children, htmlFor }: { label: string; children: ReactNod
     </div>
   )
 }
-
-const selectCls =
-  'h-11 w-full appearance-none rounded-tag border hairline bg-carbon px-3 text-[15px] text-chalk outline-none transition-colors hover:border-chalk/40 focus:border-tatami bg-[url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27%3E%3Cpath d=%27M1 1l4 4 4-4%27 stroke=%27%23eee9df%27 fill=%27none%27/%3E%3C/svg%3E")] bg-[position:right_12px_center] bg-no-repeat pr-8'
 
 function Segmented<T extends string>({
   options,
@@ -81,36 +79,25 @@ export function Filters({ value, onChange, onReset, hideGeo }: Props) {
         <>
           <div className="lg:col-span-4">
             <Field label="Région" htmlFor="f-region">
-              <select
+              <Select
                 id="f-region"
-                className={selectCls}
                 value={region?.slug ?? ''}
-                onChange={(e) => onChange({ region: e.target.value || undefined, department: undefined })}
-              >
-                <option value="">Toutes les régions</option>
-                {REGIONS.map((r) => (
-                  <option key={r.code} value={r.slug}>
-                    {r.name}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => onChange({ region: v || undefined, department: undefined })}
+                options={[{ value: '', label: 'Toutes les régions' }, ...REGIONS.map((r) => ({ value: r.slug, label: r.name }))]}
+              />
             </Field>
           </div>
           <div className="lg:col-span-4">
             <Field label="Département" htmlFor="f-dept">
-              <select
+              <Select
                 id="f-dept"
-                className={selectCls}
                 value={value.department ?? ''}
-                onChange={(e) => onChange({ department: e.target.value || undefined })}
-              >
-                <option value="">Tous les départements</option>
-                {departments.map((d) => (
-                  <option key={d.code} value={d.code}>
-                    {d.code} — {d.name}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => onChange({ department: v || undefined })}
+                options={[
+                  { value: '', label: 'Tous les départements' },
+                  ...departments.map((d) => ({ value: d.code, label: `${d.code} — ${d.name}` })),
+                ]}
+              />
             </Field>
           </div>
         </>
@@ -133,37 +120,26 @@ export function Filters({ value, onChange, onReset, hideGeo }: Props) {
 
       <div className="lg:col-span-3">
         <Field label="Discipline" htmlFor="f-disc">
-          <select
+          <Select
             id="f-disc"
-            className={selectCls}
             value={value.discipline ?? 'all'}
-            onChange={(e) => onChange({ discipline: e.target.value as OpenMatFilters['discipline'] })}
-          >
-            <option value="all">Toutes</option>
-            {Object.entries(DISCIPLINE_LABEL).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => onChange({ discipline: v as OpenMatFilters['discipline'] })}
+            options={[{ value: 'all', label: 'Toutes' }, ...Object.entries(DISCIPLINE_LABEL).map(([k, v]) => ({ value: k, label: v }))]}
+          />
         </Field>
       </div>
 
       <div className="lg:col-span-3">
         <Field label="Jour" htmlFor="f-day">
-          <select
+          <Select
             id="f-day"
-            className={selectCls}
             value={value.day ?? 'all'}
-            onChange={(e) => onChange({ day: e.target.value as OpenMatFilters['day'] })}
-          >
-            <option value="all">Tous les jours</option>
-            {WEEKDAYS.map((d) => (
-              <option key={d} value={d}>
-                {d.charAt(0).toUpperCase() + d.slice(1)}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => onChange({ day: v as OpenMatFilters['day'] })}
+            options={[
+              { value: 'all', label: 'Tous les jours' },
+              ...WEEKDAYS.map((d) => ({ value: d, label: d.charAt(0).toUpperCase() + d.slice(1) })),
+            ]}
+          />
         </Field>
       </div>
 

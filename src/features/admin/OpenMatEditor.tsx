@@ -1,4 +1,5 @@
 import clsx from 'clsx'
+import { Select } from '@/components/ui/Select'
 import { cleanText, LIMITS, normalizeInstagram, safeUrl } from '@/lib/security'
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -320,18 +321,14 @@ export function OpenMatEditor({ repo, basePath, listPath, listLabel, mode, defau
                 <input className={clsx(inputCls, err('city') && 'border-belt')} value={form.city} onChange={(e) => set('city', e.target.value)} />
               </Field>
               <Field label="Département" required>
-                <select
-                  className={clsx(inputCls, err('departmentCode') && 'border-belt')}
+                <Select
+                  tone="void"
+                  aria-label="Département"
+                  invalid={Boolean(err('departmentCode'))}
                   value={form.departmentCode}
-                  onChange={(e) => set('departmentCode', e.target.value)}
-                >
-                  <option value="">Choisir…</option>
-                  {DEPARTMENTS.map((d) => (
-                    <option key={d.code} value={d.code}>
-                      {d.code} — {d.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(v) => set('departmentCode', v)}
+                  options={[{ value: '', label: 'Choisir…' }, ...DEPARTMENTS.map((d) => ({ value: d.code, label: `${d.code} — ${d.name}` }))]}
+                />
               </Field>
             </div>
           </Section>
@@ -394,13 +391,13 @@ export function OpenMatEditor({ repo, basePath, listPath, listLabel, mode, defau
                         </Field>
                       ) : (
                         <Field label="Jour">
-                          <select className={inputCls} value={s.day} onChange={(e) => setSchedule(i, { day: e.target.value as Schedule['day'] })}>
-                            {WEEKDAYS.map((d) => (
-                              <option key={d} value={d}>
-                                {d}
-                              </option>
-                            ))}
-                          </select>
+                          <Select
+                            tone="void"
+                            aria-label="Jour"
+                            value={s.day}
+                            onChange={(v) => setSchedule(i, { day: v as Schedule['day'] })}
+                            options={WEEKDAYS.map((d) => ({ value: d, label: d.charAt(0).toUpperCase() + d.slice(1) }))}
+                          />
                         </Field>
                       )}
                       <Field label="Début">
@@ -416,17 +413,13 @@ export function OpenMatEditor({ repo, basePath, listPath, listLabel, mode, defau
                       </Field>
                       {!once && (
                         <Field label="Récurrence">
-                          <select
-                            className={inputCls}
+                          <Select
+                            tone="void"
+                            aria-label="Récurrence"
                             value={s.recurrence}
-                            onChange={(e) => setSchedule(i, { recurrence: e.target.value as Schedule['recurrence'] })}
-                          >
-                            {Object.entries(RECURRENCE).map(([v, l]) => (
-                              <option key={v} value={v}>
-                                {l}
-                              </option>
-                            ))}
-                          </select>
+                            onChange={(v) => setSchedule(i, { recurrence: v as Schedule['recurrence'] })}
+                            options={Object.entries(RECURRENCE).map(([v, l]) => ({ value: v, label: l }))}
+                          />
                         </Field>
                       )}
                     </div>
@@ -474,13 +467,13 @@ export function OpenMatEditor({ repo, basePath, listPath, listLabel, mode, defau
                 </div>
               </Field>
               <Field label="Niveau">
-                <select className={inputCls} value={form.level} onChange={(e) => set('level', e.target.value as Level)}>
-                  {(Object.keys(LEVEL_LABEL) as Level[]).map((l) => (
-                    <option key={l} value={l}>
-                      {LEVEL_LABEL[l]}
-                    </option>
-                  ))}
-                </select>
+                <Select
+                  tone="void"
+                  aria-label="Niveau"
+                  value={form.level}
+                  onChange={(v) => set('level', v as Level)}
+                  options={(Object.keys(LEVEL_LABEL) as Level[]).map((l) => ({ value: l, label: LEVEL_LABEL[l] }))}
+                />
               </Field>
               <Field label="Mat fee (€)" hint="0 = gratuit">
                 <input
@@ -573,11 +566,17 @@ export function OpenMatEditor({ repo, basePath, listPath, listLabel, mode, defau
 
           <div className="flex flex-col gap-4 rounded-card border hairline bg-carbon p-5">
             <Field label="Statut">
-              <select className={inputCls} value={form.status} onChange={(e) => set('status', e.target.value as OpenMatStatus)}>
-                {mode === 'admin' && <option value="pending">À valider</option>}
-                <option value="published">{mode === 'club' ? 'En ligne' : 'Publié'}</option>
-                <option value="archived">{mode === 'club' ? 'Masqué' : 'Archivé'}</option>
-              </select>
+              <Select
+                tone="void"
+                aria-label="Statut"
+                value={form.status}
+                onChange={(v) => set('status', v as OpenMatStatus)}
+                options={[
+                  ...(mode === 'admin' ? [{ value: 'pending', label: 'À valider' }] : []),
+                  { value: 'published', label: mode === 'club' ? 'En ligne' : 'Publié' },
+                  { value: 'archived', label: mode === 'club' ? 'Masqué' : 'Archivé' },
+                ]}
+              />
             </Field>
 
             {touched && !valid && (

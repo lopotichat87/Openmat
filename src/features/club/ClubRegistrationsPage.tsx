@@ -1,4 +1,5 @@
 import clsx from 'clsx'
+import { Select } from '@/components/ui/Select'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useToast } from '@/features/admin/components/toast'
@@ -138,23 +139,30 @@ export function ClubRegistrationsPage() {
       </header>
 
       <div className="flex flex-wrap items-center gap-3">
-        <select className={clsx(sel, 'w-full sm:w-auto sm:max-w-[320px]')} value={openMatId} onChange={(e) => setParam('openmat', e.target.value)} aria-label="Open mat">
-          <option value="">Tous mes open mats</option>
-          {(openMats ?? []).map((om) => (
-            <option key={om.id} value={om.id}>
-              {om.title}
-            </option>
-          ))}
-        </select>
-        <select className={clsx(sel, 'w-full sm:w-auto sm:max-w-[320px]')} value={sessionId} onChange={(e) => setParam('seance', e.target.value)} aria-label="Séance">
-          <option value="">Toutes les séances</option>
-          {sessionOptions.map((r) => (
-            <option key={r.sessionId} value={r.sessionId}>
-              {formatDay(r.date)} · {hm(r.start)}
-              {openMatId ? '' : ` — ${r.openMatTitle}`}
-            </option>
-          ))}
-        </select>
+        <div className="w-full sm:w-[260px]">
+          <Select
+            tone="void"
+            aria-label="Open mat"
+            value={openMatId}
+            onChange={(v) => setParam('openmat', v)}
+            options={[{ value: '', label: 'Tous mes open mats' }, ...(openMats ?? []).map((om) => ({ value: om.id, label: om.title }))]}
+          />
+        </div>
+        <div className="w-full sm:w-[300px]">
+          <Select
+            tone="void"
+            aria-label="Séance"
+            value={sessionId}
+            onChange={(v) => setParam('seance', v)}
+            options={[
+              { value: '', label: 'Toutes les séances' },
+              ...sessionOptions.map((r) => ({
+                value: r.sessionId,
+                label: `${formatDay(r.date)} · ${hm(r.start)}${openMatId ? '' : ` — ${r.openMatTitle}`}`,
+              })),
+            ]}
+          />
+        </div>
         <label className="flex min-h-11 items-center gap-2 caption-mono text-chalk/55">
           <input type="checkbox" checked={past} onChange={(e) => setPast(e.target.checked)} className="accent-[#c6f432]" />
           Séances passées

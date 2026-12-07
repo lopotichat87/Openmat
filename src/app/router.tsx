@@ -15,6 +15,7 @@ import { ClubRegistrationsPage } from '@/features/club/ClubRegistrationsPage'
 import { ClubSignupPage } from '@/features/club/ClubSignupPage'
 import { RequireClub } from '@/features/club/RequireClub'
 import { LandingPage } from '@/features/landing/LandingPage'
+import { MentionsPage, PrivacyPage, TermsPage } from '@/features/legal/LegalPages'
 import { AboutPage } from '@/features/misc/AboutPage'
 import { NotFoundPage } from '@/features/misc/NotFoundPage'
 import { ExplorerPage } from '@/features/open-mats/pages/ExplorerPage'
@@ -37,6 +38,9 @@ export const router = createBrowserRouter([
       { path: 'regions/:region', element: <RegionPage /> },
       { path: 'regions/:region/:department', element: <RegionPage /> },
       { path: 'a-propos', element: <AboutPage /> },
+      { path: 'mentions-legales', element: <MentionsPage /> },
+      { path: 'conditions-utilisation', element: <TermsPage /> },
+      { path: 'confidentialite', element: <PrivacyPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

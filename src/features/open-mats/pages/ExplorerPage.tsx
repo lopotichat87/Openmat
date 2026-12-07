@@ -1,4 +1,5 @@
 import { PageHeader } from '@/components/layout/PageHeader'
+import { Reveal } from '@/components/ui/Reveal'
 import { useAsync } from '@/hooks/use-async'
 import { openMatsRepository } from '@/lib/open-mats-repository'
 import { useSeo } from '@/lib/seo'
@@ -27,8 +28,12 @@ export function ExplorerPage() {
         }
       />
       <div className="container-page flex flex-col gap-12 py-12 pb-[120px]">
-        <Filters value={filters} onChange={update} onReset={reset} />
-        <ResultsList items={data} loading={loading} />
+        <Reveal onMount delay={0.4}>
+          <Filters value={filters} onChange={update} onReset={reset} />
+        </Reveal>
+        <Reveal onMount delay={0.5}>
+          <ResultsList items={data} loading={loading} />
+        </Reveal>
       </div>
     </>
   )

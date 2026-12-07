@@ -19,7 +19,7 @@ export function ClubAuthShell({ children, headline, wide }: { children: ReactNod
               <span className="size-[6px] bg-chalk" />
               <span className="size-[6px] bg-chalk/35" />
             </span>
-            Openmat <span className="text-chalk/40">/ clubs</span>
+            Où Rouler <span className="text-chalk/40">/ clubs</span>
           </Link>
           <div className="relative">{headline}</div>
         </div>

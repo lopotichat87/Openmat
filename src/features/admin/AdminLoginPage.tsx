@@ -57,7 +57,7 @@ export function AdminLoginPage() {
   const [expired] = useState(() => takeIdleFlag('admin'))
 
   useEffect(() => {
-    document.title = 'Connexion — Back-office Openmat'
+    document.title = 'Connexion — Back-office Où Rouler'
   }, [])
 
   if (ready && session) return <Navigate to={from} replace />
@@ -102,7 +102,7 @@ export function AdminLoginPage() {
               <span className="size-[6px] bg-chalk" />
               <span className="size-[6px] bg-chalk/35" />
             </span>
-            Openmat
+            Où Rouler
           </Link>
           <p className="max-w-[460px] text-[48px] leading-[1.02] tracking-[-0.03em]">
             Le <span className="text-tatami">back-office</span> des tatamis de France.
@@ -167,7 +167,7 @@ export function AdminLoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="toi@openmat.fr"
+              placeholder="toi@exemple.fr"
             />
             <div className="relative">
               <Input

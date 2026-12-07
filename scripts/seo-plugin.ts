@@ -5,6 +5,7 @@ import { DEPARTMENTS, REGIONS } from '../src/data/geo/france.ts'
 import {
   DEFAULT_DESCRIPTION,
   aboutSeo,
+  LEGAL_SEO_PAGES,
   explorerSeo,
   fullTitle,
   homeSeo,
@@ -178,6 +179,7 @@ export function seoPlugin(env: Env): Plugin {
         ...DEPARTMENTS.map((d) => regionSeo(site, REGIONS.find((r) => r.code === d.regionCode)!, d)),
         aboutSeo(),
         signupSeo(),
+        ...LEGAL_SEO_PAGES,
         ...(mats ?? []).map((m) => openMatSeo(site, m)),
       ]
       for (const p of pages) write(p.path!, p)
@@ -205,6 +207,7 @@ export function seoPlugin(env: Env): Plugin {
         })),
         { loc: '/club/inscription', priority: '0.5', changefreq: 'monthly' },
         { loc: '/a-propos', priority: '0.4', changefreq: 'monthly' },
+        ...LEGAL_SEO_PAGES.map((p) => ({ loc: p.path!, priority: '0.2', changefreq: 'yearly' })),
       ]
       writeFileSync(
         resolve(outDir, 'sitemap.xml'),

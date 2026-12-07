@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 
-/** Logo : wordmark "openmat" qui se replie en monogramme empilé une fois la page scrollée. */
+/** Logo : wordmark « où rouler » qui se replie en monogramme empilé une fois la page scrollée. */
 export function Logo({ compact }: { compact: boolean }) {
   return (
     <span className="relative flex h-8 items-center font-display text-chalk select-none">
@@ -20,8 +20,8 @@ export function Logo({ compact }: { compact: boolean }) {
               <span className="size-[6px] bg-chalk" />
               <span className="size-[6px] bg-chalk/35" />
             </span>
-            <span>open</span>
-            <span>mat</span>
+            <span>où</span>
+            <span>rouler</span>
           </motion.span>
         ) : (
           <motion.span
@@ -38,11 +38,11 @@ export function Logo({ compact }: { compact: boolean }) {
               <span className="size-[7px] bg-chalk" />
               <span className="size-[7px] bg-chalk/35" />
             </span>
-            openmat
+            où rouler
           </motion.span>
         )}
       </AnimatePresence>
-      <span className="sr-only">Openmat — accueil</span>
+      <span className="sr-only">Où Rouler — accueil</span>
     </span>
   )
 }

@@ -38,7 +38,7 @@ export function ClubSignupPage() {
   const guard = useBotGuard()
 
   useEffect(() => {
-    document.title = 'Inscrire mon club — Openmat'
+    document.title = 'Inscrire mon club — Où Rouler'
   }, [])
 
   // connecté avec Google : l'e-mail du compte est repris
@@ -227,7 +227,10 @@ export function ClubSignupPage() {
         <label className="flex cursor-pointer items-start gap-3 text-[15px] text-chalk/70">
           <input type="checkbox" checked={certify} onChange={(e) => setCertify(e.target.checked)} className="mt-1 size-4 accent-[#c6f432]" />
           <span className={clsx(bad('certify') && 'text-belt')}>
-            Je représente ce club et j’accepte que ses infos et ses open mats soient publiés sur Openmat.
+            Je représente ce club, j’accepte que ses infos et ses open mats soient publiés sur Où Rouler, ainsi que les{' '}
+            <Link to="/conditions-utilisation" target="_blank" className="underline underline-offset-2 hover:text-tatami">conditions d’utilisation</Link>{' '}
+            et la{' '}
+            <Link to="/confidentialite" target="_blank" className="underline underline-offset-2 hover:text-tatami">politique de confidentialité</Link>.
           </span>
         </label>
 

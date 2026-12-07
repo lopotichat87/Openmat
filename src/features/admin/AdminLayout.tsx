@@ -40,7 +40,7 @@ export function AdminLayout() {
   }, [pathname])
 
   useEffect(() => {
-    document.title = 'Back-office — Openmat'
+    document.title = 'Back-office — Où Rouler'
   }, [])
 
   const isActive = (to: string, end?: boolean) => {
@@ -109,7 +109,7 @@ export function AdminLayout() {
                 <span className="size-[6px] bg-chalk" />
                 <span className="size-[6px] bg-chalk/35" />
               </span>
-              Openmat <span className="text-chalk/40">/ admin</span>
+              Où Rouler <span className="text-chalk/40">/ admin</span>
             </Link>
             {nav}
           </div>
@@ -119,7 +119,7 @@ export function AdminLayout() {
         {/* barre du haut (mobile) */}
         <div className="sticky top-0 z-30 flex items-center justify-between border-b hairline bg-void/90 px-5 py-4 backdrop-blur lg:hidden">
           <Link to="/admin" className="font-mono text-[12px] tracking-[0.1em] uppercase">
-            Openmat <span className="text-chalk/40">/ admin</span>
+            Où Rouler <span className="text-chalk/40">/ admin</span>
           </Link>
           <button type="button" onClick={() => setMenuOpen((o) => !o)} aria-expanded={menuOpen} className="hit label-mono">
             {menuOpen ? 'Fermer' : 'Menu'}

@@ -1,4 +1,4 @@
-# Openmat
+# Où Rouler
 
 Annuaire des open mats de jiu-jitsu brésilien et de grappling (Gi / No-Gi) en France, par région et par département.
 
@@ -102,7 +102,7 @@ titres très grands en graisse 400), avec une palette propre au projet :
 - **sitemap.xml et robots.txt** : générés au build par `scripts/seo-plugin.ts`. Le sitemap contient
   les pages fixes, les régions et départements qui ont des open mats, et chaque fiche publiée (lue
   dans Firestore). `robots.txt` bloque `/admin` et `/club` (sauf `/club/inscription`).
-- **Adresse du site** : `VITE_SITE_URL` (ex. `https://openmat.fr`), sinon le domaine de production Vercel.
+- **Adresse du site** : `VITE_SITE_URL` (ex. `https://ourouler.fr`), sinon le domaine de production Vercel.
 - **App Check imposé sur Firestore** : le build ne peut plus lire les open mats sans jeton. Créer un
   jeton de débogage (console Firebase → App Check → Applications → Gérer les jetons de débogage) et le
   mettre dans la variable Vercel `APPCHECK_DEBUG_TOKEN`. Sans lui, le sitemap liste quand même toutes

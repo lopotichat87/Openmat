@@ -1,4 +1,5 @@
 import { PageHeader } from '@/components/layout/PageHeader'
+import { Reveal } from '@/components/ui/Reveal'
 import { siteUrl, useSeo } from '@/lib/seo'
 import { regionsSeo } from '@/lib/seo-content'
 import { DepartmentSearch } from '../components/DepartmentSearch'
@@ -14,7 +15,9 @@ export function RegionsPage() {
         intro="Choisis ta région, puis ton département, pour voir les open mats autour de chez toi."
       />
       <div className="container-page py-12 pb-[120px]">
-        <DepartmentSearch className="mb-10 max-w-[720px]" />
+        <Reveal onMount delay={0.4} className="relative z-10 mb-10 max-w-[720px]">
+          <DepartmentSearch />
+        </Reveal>
         <RegionGrid />
       </div>
     </>

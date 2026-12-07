@@ -1,6 +1,8 @@
 import clsx from 'clsx'
 import { Link, useParams } from 'react-router'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { Reveal } from '@/components/ui/Reveal'
+import { citiesOf } from '@/data/geo/cities'
 import { getDepartment, getDepartmentsOfRegion, getRegion } from '@/data/geo/france'
 import { useAsync } from '@/hooks/use-async'
 import { openMatsRepository } from '@/lib/open-mats-repository'
@@ -8,6 +10,7 @@ import { siteUrl, useSeo } from '@/lib/seo'
 import { regionSeo } from '@/lib/seo-content'
 import { NotFoundPage } from '@/features/misc/NotFoundPage'
 import { Filters } from '../components/Filters'
+import { PlaceGuide } from '../components/PlaceGuide'
 import { ResultsList } from '../components/ResultsList'
 import { useFiltersFromUrl } from '../hooks/use-filters-from-url'
 
@@ -45,7 +48,7 @@ export function RegionPage() {
         title={title}
         intro={
           department
-            ? `Les open mats de jiu-jitsu et de grappling dans le département ${department.name}.`
+            ? `Les open mats de jiu-jitsu brésilien et de grappling dans le département ${department.name} : ${citiesOf(department.code).join(', ')}.`
             : `${departments.length} département${departments.length > 1 ? 's' : ''} couvert${departments.length > 1 ? 's' : ''}. Sélectionne-en un pour affiner.`
         }
         aside={
@@ -57,6 +60,7 @@ export function RegionPage() {
       />
 
       <div className="container-page flex flex-col gap-12 py-12 pb-[120px]">
+        <Reveal onMount delay={0.4}>
         <nav aria-label="Départements" className="flex flex-wrap gap-2">
           <Link
             to={`/regions/${region.slug}`}
@@ -84,9 +88,16 @@ export function RegionPage() {
             )
           })}
         </nav>
+        </Reveal>
 
-        <Filters value={filters} onChange={update} onReset={reset} hideGeo />
-        <ResultsList items={data} loading={loading} />
+        <Reveal onMount delay={0.5}>
+          <Filters value={filters} onChange={update} onReset={reset} hideGeo />
+        </Reveal>
+        <Reveal onMount delay={0.6}>
+          <ResultsList items={data} loading={loading} />
+        </Reveal>
+
+        <PlaceGuide region={region} department={department} />
       </div>
     </>
   )
