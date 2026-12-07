@@ -1,0 +1,222 @@
+rules_version = '2';
+
+// Règles Firestore d'Openmat (projet dédié openmat-80917).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ═══════════════ OPENMAT ═══════════════
+    // - Tout le monde lit les open mats publiés.
+    // - Seuls l'admin et les clubs validés ajoutent des open mats (plus de propositions publiques).
+    // - Seuls les admins Openmat (document openmatAdmins/{uid}) voient tout et modifient.
+    // - openmatAdmins ne s'écrit pas depuis le site (console ou compte propriétaire uniquement).
+    // - Les clubs s'inscrivent (« pending ») ; une fois validés par un admin, ils publient
+    //   leurs open mats et voient leurs inscrits. Le public s'inscrit aux séances.
+
+    function openmatAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/openmatAdmins/$(request.auth.uid));
+    }
+
+    function openmatStr(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+
+    // ── Formats (mêmes règles que src/lib/security.ts) ──
+    function openmatEmail(v) {
+      return openmatStr(v, 3, 200) && v.matches('^[^@\\s]+@[^@\\s]+[.][^@\\s]{2,}$');
+    }
+    // lien web : http(s) uniquement (bloque javascript:, data:…)
+    function openmatUrl(v) {
+      return openmatStr(v, 10, 300) && v.matches('^https?://[^\\s<>"]+$');
+    }
+    function openmatInstagram(v) {
+      return v is string && v.matches('^@[A-Za-z0-9._]{1,30}$');
+    }
+    function openmatPhone(v) {
+      return openmatStr(v, 0, 30) && v.matches('^[0-9+(). -]*$');
+    }
+    function openmatIsoTime(v) {
+      return openmatStr(v, 10, 40);
+    }
+    // facultatif : absent, ou présent et valide
+    function openmatOpt(d, k) {
+      return !(k in d);
+    }
+
+    // Club validé par un admin (fiche openmatClubs/{uid} au statut « approved »).
+    function openmatClub() {
+      return request.auth != null
+        && get(/databases/$(database)/documents/openmatClubs/$(request.auth.uid)).data.get('status', '') == 'approved';
+    }
+
+    function openmatOwnsMat(d) {
+      return request.auth != null && d.get('clubUid', '') == request.auth.uid;
+    }
+
+    // Open mat géré par un club : publié directement (le compte a été validé).
+    function openmatValidClubMat(d) {
+      return d.keys().hasOnly([
+          'slug', 'title', 'club', 'address', 'city', 'postalCode', 'departmentCode', 'coords',
+          'disciplines', 'attire', 'level', 'schedules', 'price', 'description', 'contact',
+          'status', 'createdAt', 'updatedAt', 'clubUid', 'registration'
+        ])
+        && d.clubUid == request.auth.uid
+        && d.status in ['published', 'archived']
+        && openmatStr(d.club, 1, 120)
+        && openmatStr(d.title, 1, 160)
+        && openmatStr(d.city, 1, 80)
+        && openmatStr(d.departmentCode, 2, 3)
+        && openmatStr(d.slug, 1, 200)
+        && openmatStr(d.address, 0, 200)
+        && openmatStr(d.description, 0, 2000)
+        && d.attire in ['gi', 'nogi', 'mixed']
+        && d.disciplines is list && d.disciplines.size() <= 4
+        && d.schedules is list && d.schedules.size() >= 1 && d.schedules.size() <= 7
+        && d.price is number && d.price >= 0 && d.price <= 1000
+        && d.disciplines.hasOnly(['jjb', 'grappling', 'luta-livre', 'submission-wrestling'])
+        && d.level in ['all', 'intermediate', 'advanced']
+        && openmatStr(d.postalCode, 0, 10)
+        && openmatIsoTime(d.updatedAt)
+        && (openmatOpt(d, 'createdAt') || openmatIsoTime(d.createdAt))
+        && (openmatOpt(d, 'coords') || (d.coords is map && d.coords.keys().hasOnly(['lat', 'lng'])
+              && d.coords.lat is number && d.coords.lng is number))
+        && (openmatOpt(d, 'contact') || openmatValidContact(d.contact))
+        && (openmatOpt(d, 'registration') || openmatValidRegSettings(d.registration));
+    }
+
+    function openmatValidContact(c) {
+      return c is map && c.keys().hasOnly(['website', 'instagram'])
+        && (openmatOpt(c, 'website') || openmatUrl(c.website))
+        && (openmatOpt(c, 'instagram') || openmatInstagram(c.instagram));
+    }
+
+    function openmatValidRegSettings(r) {
+      return r is map
+        && r.keys().hasOnly(['enabled', 'capacity', 'askBelt', 'askPhone', 'question', 'questionRequired'])
+        && r.enabled is bool
+        && r.capacity is int && r.capacity >= 0 && r.capacity <= 1000
+        && (openmatOpt(r, 'askBelt') || r.askBelt is bool)
+        && (openmatOpt(r, 'askPhone') || r.askPhone is bool)
+        && (openmatOpt(r, 'question') || openmatStr(r.question, 0, 200))
+        && (openmatOpt(r, 'questionRequired') || r.questionRequired is bool);
+    }
+
+    match /openMats/{id} {
+      allow get, list: if resource.data.status == 'published' || openmatAdmin() || openmatOwnsMat(resource.data);
+      // seuls l'admin et les clubs validés ajoutent des open mats
+      allow create: if openmatAdmin()
+        || (openmatClub() && openmatValidClubMat(request.resource.data));
+      allow update: if openmatAdmin()
+        || (openmatClub() && openmatOwnsMat(resource.data) && openmatValidClubMat(request.resource.data));
+      allow delete: if openmatAdmin() || (openmatClub() && openmatOwnsMat(resource.data));
+    }
+
+    match /openmatAdmins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    // ── Comptes club ──
+    // Le club crée sa fiche (statut « pending » obligatoire) ; seul un admin la valide.
+    function openmatValidClub(d) {
+      return d.keys().hasOnly([
+          'name', 'contactName', 'email', 'phone', 'city', 'departmentCode', 'website', 'instagram',
+          'message', 'status', 'createdAt'
+        ])
+        && d.keys().hasAll(['name', 'contactName', 'email', 'city', 'departmentCode', 'status', 'createdAt'])
+        && openmatStr(d.name, 1, 120)
+        && openmatStr(d.contactName, 1, 120)
+        && openmatEmail(d.email)
+        && openmatStr(d.city, 1, 80)
+        && d.departmentCode.matches('^([0-9]{2,3}|2[AB])$')
+        && (openmatOpt(d, 'phone') || openmatPhone(d.phone))
+        && (openmatOpt(d, 'website') || openmatUrl(d.website))
+        && (openmatOpt(d, 'instagram') || openmatInstagram(d.instagram))
+        && (openmatOpt(d, 'message') || openmatStr(d.message, 0, 1000))
+        && openmatIsoTime(d.createdAt)
+        && d.status == 'pending';
+    }
+
+    match /openmatClubs/{uid} {
+      allow get: if (request.auth != null && request.auth.uid == uid) || openmatAdmin();
+      allow list, delete: if openmatAdmin();
+      allow create: if request.auth != null && request.auth.uid == uid && openmatValidClub(request.resource.data);
+      allow update: if openmatAdmin();
+    }
+
+    // ── Inscriptions aux séances ──
+    // Créées par le public, en même temps que le compteur de la séance (transaction).
+    // Lisibles uniquement par le club concerné et les admins.
+    function openmatValidRegistration(id, d) {
+      let om = get(/databases/$(database)/documents/openMats/$(d.openMatId)).data;
+      let reg = om.get('registration', {});
+      let sess = getAfter(/databases/$(database)/documents/openmatSessions/$(d.sessionId)).data;
+      return d.keys().hasOnly([
+          'openMatId', 'openMatTitle', 'clubUid', 'sessionId', 'date', 'start', 'kind',
+          'firstName', 'lastName', 'email', 'phone', 'belt', 'answer', 'createdAt', 'seen', 'status'
+        ])
+        && d.keys().hasAll(['openMatId', 'clubUid', 'sessionId', 'date', 'start', 'kind', 'firstName', 'email', 'createdAt', 'seen', 'status'])
+        && om.status == 'published'
+        && reg.get('enabled', false) == true
+        && d.clubUid == om.get('clubUid', '')
+        && d.sessionId == d.openMatId + '__' + d.date + '-' + d.start.replace(':', '')
+        && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        // pas de séance passée, ni à plus d'un an
+        && timestamp.date(int(d.date[0:4]), int(d.date[5:7]), int(d.date[8:10])) > request.time - duration.value(1, 'd')
+        && timestamp.date(int(d.date[0:4]), int(d.date[5:7]), int(d.date[8:10])) < request.time + duration.value(400, 'd')
+        && d.start.matches('^[0-9]{2}:[0-9]{2}$')
+        && d.kind in ['going', 'interested']
+        && openmatStr(d.firstName, 1, 60)
+        && (!('lastName' in d) || openmatStr(d.lastName, 0, 60))
+        && openmatEmail(d.email)
+        && (!('phone' in d) || openmatPhone(d.phone))
+        && (!('belt' in d) || d.belt in ['blanche', 'bleue', 'violette', 'marron', 'noire'])
+        && (!('answer' in d) || openmatStr(d.answer, 0, 500))
+        && openmatStr(d.openMatTitle, 0, 160)
+        && openmatIsoTime(d.createdAt)
+        && d.seen == false && d.status == 'confirmed'
+        && sess.lastReg == id
+        && (d.kind == 'interested' || reg.get('capacity', 0) == 0 || sess.going <= reg.get('capacity', 0));
+    }
+
+    match /openmatRegistrations/{id} {
+      allow create: if openmatValidRegistration(id, request.resource.data);
+      allow get, list: if openmatAdmin() || (request.auth != null && resource.data.clubUid == request.auth.uid);
+      allow update: if (openmatAdmin() || (request.auth != null && resource.data.clubUid == request.auth.uid))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen', 'status'])
+        && request.resource.data.status in ['confirmed', 'cancelled'];
+      allow delete: if openmatAdmin();
+    }
+
+    // ── Compteurs publics des séances ──
+    // +1 seulement si une inscription nouvelle est écrite dans la même transaction.
+    function openmatSessionBump(sid, goingBefore, interestedBefore) {
+      let d = request.resource.data;
+      let regPath = /databases/$(database)/documents/openmatRegistrations/$(d.lastReg);
+      let reg = getAfter(regPath).data;
+      return d.keys().hasOnly(['openMatId', 'clubUid', 'date', 'start', 'going', 'interested', 'lastReg'])
+        && !exists(regPath)
+        && reg.sessionId == sid
+        && reg.openMatId == d.openMatId && reg.clubUid == d.clubUid
+        && reg.date == d.date && reg.start == d.start
+        && d.going == goingBefore + (reg.kind == 'going' ? 1 : 0)
+        && d.interested == interestedBefore + (reg.kind == 'interested' ? 1 : 0);
+    }
+
+    match /openmatSessions/{sid} {
+      allow get: if true;
+      allow list: if openmatAdmin() || (request.auth != null && resource.data.clubUid == request.auth.uid);
+      allow create: if openmatSessionBump(sid, 0, 0);
+      allow update: if (
+          openmatSessionBump(sid, resource.data.going, resource.data.interested)
+          && request.resource.data.openMatId == resource.data.openMatId
+          && request.resource.data.clubUid == resource.data.clubUid
+        ) || (
+          (openmatAdmin() || (request.auth != null && resource.data.clubUid == request.auth.uid))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['going', 'interested'])
+          && request.resource.data.going >= 0 && request.resource.data.interested >= 0
+        );
+      allow delete: if openmatAdmin();
+    }
+  }
+}

@@ -1,0 +1,145 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter-tight';
+@import '@fontsource/jetbrains-mono/400.css';
+
+/* ─────────────────────────────────────────────────────────────
+   Openmat — design tokens
+   Structure inspirée du système "midnight observatory" :
+   surfaces anthracite étagées, bordures filaires claires,
+   un accent froid pour les mots-clés, un accent chaud pour l'action.
+   Palette adaptée au tatami :
+   - Chalk  : blanc coton de kimono (texte + bordures)
+   - Tatami : vert acide (mots mis en avant, particules)
+   - Belt   : rouge ceinture (actions, nav active)
+   ───────────────────────────────────────────────────────────── */
+@theme {
+  --color-chalk: #eee9df;
+  --color-void: #000000;
+  --color-carbon: #0d0d0c;
+  --color-graphite: #1c1c1a;
+  --color-slate: #272724;
+  --color-iron: #44433f;
+  --color-steel: #5e5c56;
+  --color-fog: #8a877f;
+  --color-iron-edge: #575652;
+  --color-tatami: #c6f432;
+  --color-belt: #ff4b2b;
+
+  --font-display: 'Inter Tight Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-caption: 10px;
+  --text-caption--line-height: 1;
+  --text-caption--letter-spacing: 0.16em;
+  --text-label: 12px;
+  --text-label--line-height: 1.2;
+  --text-label--letter-spacing: 0.16em;
+  --text-body: 16px;
+  --text-body--line-height: 1.5;
+  --text-heading-sm: 24px;
+  --text-heading-sm--line-height: 1.24;
+  --text-heading-sm--letter-spacing: -0.01em;
+  --text-heading: 64px;
+  --text-heading--line-height: 1.06;
+  --text-heading--letter-spacing: -0.02em;
+  --text-display: 96px;
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.03em;
+  --text-giant: 160px;
+  --text-giant--line-height: 0.95;
+  --text-giant--letter-spacing: -0.04em;
+
+  --radius-tag: 8px;
+  --radius-card: 16px;
+  --radius-panel: 24px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-void);
+    color-scheme: dark;
+  }
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  body {
+    @apply bg-void font-display text-chalk antialiased;
+    font-feature-settings: 'ss01' on, 'ss02' on;
+    font-weight: 400;
+  }
+  ::selection {
+    background: var(--color-tatami);
+    color: var(--color-void);
+  }
+  :focus-visible {
+    outline: 1px solid var(--color-tatami);
+    outline-offset: 3px;
+  }
+}
+
+@utility container-page {
+  width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+  padding-inline: 20px;
+  @media (width >= 48rem) {
+    padding-inline: 50px;
+  }
+}
+
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+@utility caption-mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+@utility hairline {
+  border-color: color-mix(in oklab, var(--color-chalk) 18%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+ * Téléphone : iOS zoome sur un champ dont le texte fait moins de 16px.
+ * Hors couche (@layer) : passe devant les utilitaires text-[15px]…
+ */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+
+/* zone de clic élargie (44px) sans changer la mise en page : petits liens texte */
+@utility hit {
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -12px -8px;
+  }
+}
