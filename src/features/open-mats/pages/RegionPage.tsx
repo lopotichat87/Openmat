@@ -4,7 +4,8 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { getDepartment, getDepartmentsOfRegion, getRegion } from '@/data/geo/france'
 import { useAsync } from '@/hooks/use-async'
 import { openMatsRepository } from '@/lib/open-mats-repository'
-import { breadcrumb, useSeo } from '@/lib/seo'
+import { siteUrl, useSeo } from '@/lib/seo'
+import { regionSeo } from '@/lib/seo-content'
 import { NotFoundPage } from '@/features/misc/NotFoundPage'
 import { Filters } from '../components/Filters'
 import { ResultsList } from '../components/ResultsList'
@@ -22,26 +23,8 @@ export function RegionPage() {
   const { data, loading } = useAsync(() => openMatsRepository.list(scoped), [key])
   const { data: deptCounts } = useAsync(() => openMatsRepository.countByDepartment(), [])
 
-  const invalid = !region || (params.department && (!department || department.regionCode !== region.code))
-  const place = department ? `${department.name} (${department.code})` : region?.name
-  const path = region ? `/regions/${region.slug}${department ? `/${department.slug}` : ''}` : undefined
-  useSeo({
-    title: invalid ? 'Page introuvable' : `Open mats JJB et grappling — ${place}`,
-    description: invalid
-      ? undefined
-      : `Tous les open mats de jiu-jitsu brésilien et de grappling ${department ? `dans le département ${department.name}` : `en ${region!.name}`} : clubs, horaires, mat fee, Gi ou No-Gi.`,
-    path,
-    noindex: Boolean(invalid),
-    jsonLd:
-      invalid || !region
-        ? undefined
-        : breadcrumb([
-            ['Accueil', '/'],
-            ['Régions', '/regions'],
-            [region.name, `/regions/${region.slug}`],
-            ...(department ? [[department.name, path!] as [string, string]] : []),
-          ]),
-  })
+  const invalid = !region || Boolean(params.department && (!department || department.regionCode !== region.code))
+  useSeo(invalid ? { title: 'Page introuvable', noindex: true } : regionSeo(siteUrl(), region!, department))
 
   if (!region || (params.department && (!department || department.regionCode !== region.code))) {
     return <NotFoundPage />

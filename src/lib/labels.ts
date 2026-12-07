@@ -1,4 +1,4 @@
-import type { Attire, Discipline, Level, Schedule, Weekday } from '@/lib/types'
+import type { Attire, Discipline, Level, Schedule, Weekday } from './types.ts'
 
 export const ATTIRE_LABEL: Record<Attire, string> = { gi: 'Gi', nogi: 'No-Gi', mixed: 'Gi + No-Gi' }
 

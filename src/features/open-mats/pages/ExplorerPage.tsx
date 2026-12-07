@@ -2,16 +2,13 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { useAsync } from '@/hooks/use-async'
 import { openMatsRepository } from '@/lib/open-mats-repository'
 import { useSeo } from '@/lib/seo'
+import { explorerSeo } from '@/lib/seo-content'
 import { Filters } from '../components/Filters'
 import { ResultsList } from '../components/ResultsList'
 import { useFiltersFromUrl } from '../hooks/use-filters-from-url'
 
 export function ExplorerPage() {
-  useSeo({
-    title: 'Annuaire des open mats de JJB et grappling',
-    description: 'L’annuaire complet des open mats de jiu-jitsu brésilien, grappling et luta livre en France : horaires, mat fee, Gi ou No-Gi. Filtre par jour, tenue et niveau.',
-    path: '/open-mats',
-  })
+  useSeo(explorerSeo())
   const { filters, update, reset } = useFiltersFromUrl()
   const key = JSON.stringify(filters)
   const { data, loading } = useAsync(() => openMatsRepository.list(filters), [key])

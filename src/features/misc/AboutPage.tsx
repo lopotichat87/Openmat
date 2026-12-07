@@ -2,6 +2,7 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { ButtonLink } from '@/components/ui/Button'
 import { Kicker } from '@/components/ui/Tag'
 import { useSeo } from '@/lib/seo'
+import { aboutSeo } from '@/lib/seo-content'
 
 const BLOCKS = [
   {
@@ -19,11 +20,7 @@ const BLOCKS = [
 ]
 
 export function AboutPage() {
-  useSeo({
-    title: 'Le projet',
-    description: 'Openmat recense les open mats de jiu-jitsu brésilien et de grappling en France, fait par et pour les grapplers. Les clubs publient leurs créneaux gratuitement.',
-    path: '/a-propos',
-  })
+  useSeo(aboutSeo())
   return (
     <>
       <PageHeader crumbs={[{ to: '/', label: 'Accueil' }, { label: 'Le projet' }]} title="Fait *par* des grapplers" />

@@ -34,6 +34,7 @@ export default defineConfig(({ mode }) => {
         siteUrl,
         projectId: env.VITE_FIREBASE_PROJECT_ID,
         apiKey: env.VITE_FIREBASE_API_KEY,
+        appId: env.VITE_FIREBASE_APP_ID,
         // jeton de débogage App Check (variable de build, facultative) : nécessaire
         // pour lire les open mats une fois App Check imposé sur Firestore
         appCheckDebugToken: env.APPCHECK_DEBUG_TOKEN,

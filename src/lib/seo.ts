@@ -1,29 +1,19 @@
 import { useEffect } from 'react'
+import { DEFAULT_DESCRIPTION, SITE_NAME, fullTitle, type PageSeo } from './seo-content'
 
 /**
- * Balises SEO d'une page : titre, description, URL canonique, Open Graph,
- * Twitter et données structurées (JSON-LD). Le site est une application
- * React : Google exécute le JavaScript et lit ces balises.
+ * Applique les balises SEO d'une page dans le navigateur : titre, description,
+ * URL canonique, Open Graph, Twitter et données structurées (JSON-LD).
+ * Les textes viennent de `seo-content.ts`, déjà écrits dans le HTML au build
+ * pour Google et les aperçus de liens ; ce hook les tient à jour en navigation.
  */
 
-export const SITE_NAME = 'Openmat'
-export const DEFAULT_DESCRIPTION =
-  'Tous les open mats de jiu-jitsu brésilien et de grappling en France, Gi et No-Gi, classés par région et par département. Trouve où rouler près de chez toi.'
+export { DEFAULT_DESCRIPTION, SITE_NAME }
 
-/** Adresse publique du site (VITE_SITE_URL), sinon l'adresse courante. */
+/** Adresse publique du site (fixée au build), sinon l'adresse courante. */
 export const siteUrl = () => (import.meta.env.VITE_SITE_URL || window.location.origin).replace(/\/$/, '')
 
-interface Seo {
-  title?: string
-  description?: string
-  /** Chemin de la page, ex. « /open-mats ». Par défaut : l'adresse courante. */
-  path?: string
-  image?: string
-  /** Pages privées (admin, espace club) : à ne pas indexer. */
-  noindex?: boolean
-  type?: 'website' | 'article'
-  jsonLd?: Record<string, unknown> | Record<string, unknown>[]
-}
+const INDEX = 'index, follow, max-image-preview:large, max-snippet:-1'
 
 function setMeta(attr: 'name' | 'property', key: string, content: string | undefined) {
   let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`)
@@ -46,24 +36,31 @@ function setLink(rel: string, href: string) {
   el.href = href
 }
 
-export function useSeo({ title, description = DEFAULT_DESCRIPTION, path, image, noindex, type = 'website', jsonLd }: Seo) {
+export function useSeo({
+  title,
+  description = DEFAULT_DESCRIPTION,
+  path,
+  image,
+  imageAlt,
+  noindex,
+  type = 'website',
+  jsonLd,
+}: PageSeo) {
   const ld = jsonLd ? JSON.stringify(jsonLd) : ''
   useEffect(() => {
-    const full = title ? `${title} — ${SITE_NAME}` : `${SITE_NAME} — Les open mats de France`
+    const full = fullTitle(title)
     const url = siteUrl() + (path ?? window.location.pathname)
     const img = image ?? `${siteUrl()}/og.png`
     document.title = full
     setMeta('name', 'description', description)
-    setMeta('name', 'robots', noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large')
+    setMeta('name', 'robots', noindex ? 'noindex, nofollow' : INDEX)
     setLink('canonical', url)
-    setMeta('property', 'og:site_name', SITE_NAME)
-    setMeta('property', 'og:locale', 'fr_FR')
-    setMeta('property', 'og:type', type)
     setMeta('property', 'og:title', full)
     setMeta('property', 'og:description', description)
+    setMeta('property', 'og:type', type)
     setMeta('property', 'og:url', url)
     setMeta('property', 'og:image', img)
-    setMeta('name', 'twitter:card', 'summary_large_image')
+    setMeta('property', 'og:image:alt', imageAlt ?? full)
     setMeta('name', 'twitter:title', full)
     setMeta('name', 'twitter:description', description)
     setMeta('name', 'twitter:image', img)
@@ -76,25 +73,5 @@ export function useSeo({ title, description = DEFAULT_DESCRIPTION, path, image, 
       s.textContent = ld
       document.head.appendChild(s)
     }
-  }, [title, description, path, image, noindex, type, ld])
-}
-
-/** Fil d'Ariane au format schema.org. */
-export const breadcrumb = (items: [name: string, path: string][]) => ({
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: items.map(([name, path], i) => ({
-    '@type': 'ListItem',
-    position: i + 1,
-    name,
-    item: siteUrl() + path,
-  })),
-})
-
-/** Pages privées (back-office, espace club) : jamais indexées. */
-export function useNoindex() {
-  useEffect(() => {
-    setMeta('name', 'robots', 'noindex, nofollow')
-    return () => setMeta('name', 'robots', 'index, follow, max-image-preview:large')
-  }, [])
+  }, [title, description, path, image, imageAlt, noindex, type, ld])
 }

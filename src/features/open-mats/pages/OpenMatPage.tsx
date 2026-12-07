@@ -7,17 +7,17 @@ import { Kicker, Tag } from '@/components/ui/Tag'
 import { getDepartment, getRegion } from '@/data/geo/france'
 import { NotFoundPage } from '@/features/misc/NotFoundPage'
 import { useAsync } from '@/hooks/use-async'
-import type { OpenMat } from '@/lib/types'
 import { ATTIRE_LABEL, DISCIPLINE_LABEL, LEVEL_LABEL, formatPrice, formatRecurrence, formatSchedule } from '@/lib/labels'
 import { openMatsRepository } from '@/lib/open-mats-repository'
-import { breadcrumb, siteUrl, useSeo } from '@/lib/seo'
+import { siteUrl, useSeo } from '@/lib/seo'
+import { openMatSeo } from '@/lib/seo-content'
 import { OpenMatPoster } from '../components/OpenMatPoster'
 import { RegistrationPanel } from '../components/RegistrationPanel'
 
 export function OpenMatPage() {
   const { slug = '' } = useParams()
   const { data: om, loading } = useAsync(() => openMatsRepository.getBySlug(slug), [slug])
-  useSeo(om ? openMatSeo(om) : { title: loading ? undefined : 'Page introuvable', noindex: !loading })
+  useSeo(om ? openMatSeo(siteUrl(), om) : { title: loading ? undefined : 'Page introuvable', noindex: !loading })
 
   if (loading) return <div className="h-svh" />
   if (!om) return <NotFoundPage />
@@ -140,56 +140,3 @@ export function OpenMatPage() {
   )
 }
 
-const SCHEMA_DAY: Record<string, string> = {
-  lundi: 'Monday', mardi: 'Tuesday', mercredi: 'Wednesday', jeudi: 'Thursday',
-  vendredi: 'Friday', samedi: 'Saturday', dimanche: 'Sunday',
-}
-
-/** Titre, description et données structurées (schema.org) d'un open mat. */
-function openMatSeo(om: OpenMat) {
-  const dept = getDepartment(om.departmentCode)
-  const region = dept && getRegion(dept.regionCode)
-  const path = `/open-mats/${om.slug}`
-  const when = om.schedules.map((s) => formatSchedule(s)).join(', ')
-  const description = (
-    `${om.title} au ${om.club}, ${om.city}. ${ATTIRE_LABEL[om.attire]}, ${formatPrice(om.price)}` +
-    (when ? ` — ${when}.` : '.') +
-    (om.description ? ` ${om.description}` : '')
-  ).slice(0, 300)
-  const place = {
-    '@type': 'SportsActivityLocation',
-    name: om.club,
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: om.address,
-      postalCode: om.postalCode,
-      addressLocality: om.city,
-      addressRegion: region?.name,
-      addressCountry: 'FR',
-    },
-    ...(om.coords && { geo: { '@type': 'GeoCoordinates', latitude: om.coords.lat, longitude: om.coords.lng } }),
-    ...(om.contact?.website && { sameAs: om.contact.website }),
-  }
-  return {
-    title: `${om.title} — ${om.club}, ${om.city}`,
-    description,
-    path,
-    jsonLd: [
-      {
-        '@context': 'https://schema.org',
-        ...place,
-        url: siteUrl() + path,
-        description,
-        openingHoursSpecification: om.schedules
-          .filter((s) => s.recurrence !== 'once')
-          .map((s) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: `https://schema.org/${SCHEMA_DAY[s.day]}`, opens: s.start, closes: s.end })),
-      },
-      breadcrumb([
-        ['Accueil', '/'],
-        ...(region ? [[region.name, `/regions/${region.slug}`] as [string, string]] : []),
-        ...(region && dept ? [[dept.name, `/regions/${region.slug}/${dept.slug}`] as [string, string]] : []),
-        [om.title, path],
-      ]),
-    ],
-  }
-}

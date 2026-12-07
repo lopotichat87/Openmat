@@ -9,6 +9,7 @@ import type { ClubInput } from '@/lib/types'
 import { DepartmentCombobox } from './components/DepartmentCombobox'
 import { CLUB_ERRORS, ClubAuthShell, Divider, GoogleButton, LineInput } from './components/ClubAuthShell'
 import { useSeo } from '@/lib/seo'
+import { signupSeo } from '@/lib/seo-content'
 
 const STEPS = [
   ['01', 'Tu inscris ton club', 'Quelques infos, deux minutes.'],
@@ -23,11 +24,7 @@ const signupLimit = rateLimiter('club-signup', 3, 60 * 60 * 1000)
 const EMPTY: ClubInput = { name: '', contactName: '', email: '', city: '', departmentCode: '' }
 
 export function ClubSignupPage() {
-  useSeo({
-    title: 'Inscrire mon club',
-    description: 'Tu gères un club de JJB ou de grappling ? Crée ton espace gratuit sur Openmat : publie tes open mats et vois qui vient rouler.',
-    path: '/club/inscription',
-  })
+  useSeo(signupSeo())
   const { ready, user, club } = useClubAuth()
   const [form, setForm] = useState<ClubInput>(EMPTY)
   const [password, setPassword] = useState('')
